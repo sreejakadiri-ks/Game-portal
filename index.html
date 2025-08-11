@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake and Ladder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f3f3f3;
+        }
+
+        h1 {
+            margin: 20px;
+            color: #333;
+        }
+
+        .board {
+            display: flex;
+            flex-wrap: wrap;
+            width: 500px;
+            margin: auto;
+            border: 5px solid #333;
+        }
+
+        .cell {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            background-color: #ffeb99;
+            position: relative;
+        }
+
+        .cell:nth-child(even) {
+            background-color: #d1f7d1;
+        }
+
+        .token {
+            width: 15px;
+            height: 15px;
+            background-color: red;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>Snake and Ladder</h1>
+
+    <div id="board" class="board"></div>
+
+    <div class="controls">
+        <button onclick="rollDice()">Roll Dice 🎲</button>
+        <p id="diceResult">Roll to start!</p>
+        <p id="status"></p>
+    </div>
+
+    <script>
+        const board = document.getElementById("board");
+        const diceResult = document.getElementById("diceResult");
+        const statusText = document.getElementById("status");
+
+        let position = 1; // starting position
+
+        // snakes and ladders mapping
+        const snakes = {
+            17: 7,
+            54: 34,
+            62: 19,
+            64: 60,
+            87: 36,
+            93: 73,
+            95: 75,
+            98: 79
+        };
+
+        const ladders = {
+            1: 38,
+            4: 14,
+            9: 31,
+            21: 42,
+            28: 84,
+            51: 67,
+            72: 91,
+            80: 99
+        };
+
+        // create board dynamically
+        function createBoard() {
+            let cells = [];
+            let reverse = false;
+            for (let row = 10; row > 0; row--) {
+                let rowCells = [];
+                for (let col = 1; col <= 10; col++) {
+                    let num = (row - 1) * 10 + col;
+                    rowCells.push(num);
+                }
+                if (reverse) rowCells.reverse();
+                reverse = !reverse;
+                cells.push(...rowCells);
+            }
+
+            cells.reverse(); // so 100 is top left
+
+            cells.forEach(num => {
+                const cell = document.createElement("div");
+                cell.classList.add("cell");
+                cell.id = "cell-" + num;
+                cell.innerText = num;
+                board.appendChild(cell);
+            });
+        }
+
+        createBoard();
+
+        function rollDice() {
+            let dice = Math.floor(Math.random() * 6) + 1;
+            diceResult.innerText = `You rolled: ${dice}`;
+
+            let newPosition = position + dice;
+
+            if (newPosition <= 100) {
+                position = newPosition;
+
+                // check for ladders
+                if (ladders[position]) {
+                    statusText.innerText = `You climbed a ladder from ${position} to ${ladders[position]}!`;
+                    position = ladders[position];
+                }
+                // check for snakes
+                else if (snakes[position]) {
+                    statusText.innerText = `Oh no! Snake bit you at ${position}, go back to ${snakes[position]}!`;
+                    position = snakes[position];
+                } else {
+                    statusText.innerText = `You moved to ${position}`;
+                }
+            } else {
+                statusText.innerText = "You need an exact roll to reach 100!";
+            }
+
+            updateToken();
+
+            if (position === 100) {
+                statusText.innerText = "🎉 You won the game! 🎉";
+            }
+        }
+
+        function updateToken() {
+            document.querySelectorAll(".token").forEach(t => t.remove());
+            const token = document.createElement("div");
+            token.classList.add("token");
+            document.getElementById("cell-" + position).appendChild(token);
+        }
+
+        updateToken();
+    </script>
+</body>
+</html>
+
